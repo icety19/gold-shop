@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gold Shop Management System | โปรเจคระบบร้านทอง</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --gold: #C48C34;
+            --gold-bright: #EAB308;
+            --gold-dark: #854D0E;
+            --bg: #09090B;
+            --surface: #111827;
+            --border: rgba(196,140,52,0.2);
+            --text: #F9FAFB;
+            --muted: #9CA3AF;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Prompt', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* ── HERO ── */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(196,140,52,0.18) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(196,140,52,0.12);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            padding: 8px 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--gold-bright);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+            animation: fadeUp 0.6s ease both;
+        }
+        .hero-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(2.5rem, 8vw, 5.5rem);
+            font-weight: 900;
+            line-height: 1.05;
+            margin-bottom: 1.5rem;
+            animation: fadeUp 0.7s ease 0.1s both;
+        }
+        .hero-title .gold {
+            background: linear-gradient(135deg, #C48C34, #EAB308, #C48C34);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200%;
+            animation: shimmer 3s infinite linear;
+        }
+        @keyframes shimmer { 0%{background-position:0%} 100%{background-position:200%} }
+
+        .hero-sub {
+            font-size: clamp(1rem, 2.5vw, 1.25rem);
+            color: var(--muted);
+            max-width: 600px;
+            line-height: 1.7;
+            margin-bottom: 2.5rem;
+            animation: fadeUp 0.8s ease 0.2s both;
+        }
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: fadeUp 0.9s ease 0.3s both;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #C48C34, #854D0E);
+            color: #000;
+            font-weight: 700;
+            padding: 14px 32px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 1rem;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 10px 40px rgba(196,140,52,0.3);
+        }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 20px 50px rgba(196,140,52,0.5); }
+        .btn-outline {
+            border: 1px solid rgba(255,255,255,0.2);
+            color: var(--text);
+            font-weight: 600;
+            padding: 14px 32px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 1rem;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(8px);
+        }
+        .btn-outline:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-3px); }
+
+        /* ── STATS ── */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            flex-wrap: wrap;
+            padding: 2rem;
+            margin-top: 4rem;
+            border-top: 1px solid var(--border);
+            animation: fadeUp 1s ease 0.5s both;
+        }
+        .stat { text-align: center; }
+        .stat-num {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #C48C34, #EAB308);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+        /* ── SECTION ── */
+        section { padding: 5rem 2rem; }
+        .container { max-width: 1100px; margin: 0 auto; }
+        .section-label {
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 1rem;
+        }
+        .section-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 900;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+        .section-desc {
+            font-size: 1.05rem;
+            color: var(--muted);
+            max-width: 500px;
+            line-height: 1.7;
+        }
+
+        /* ── FEATURES ── */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+        .feature-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 28px;
+            transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+            position: relative;
+            overflow: hidden;
+        }
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(196,140,52,0.04) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        .feature-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(196,140,52,0.5);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+        .feature-icon {
+            width: 52px; height: 52px;
+            background: rgba(196,140,52,0.12);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: var(--gold-bright);
+            margin-bottom: 1rem;
+        }
+        .feature-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .feature-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+
+        /* ── SCREENSHOTS ── */
+        .screenshots-section { background: rgba(17,24,39,0.5); }
+        .screenshot-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+        .screenshot-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.4s;
+            cursor: pointer;
+        }
+        .screenshot-card:hover { transform: scale(1.02); border-color: var(--gold); box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+        .screenshot-img {
+            width: 100%;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            object-position: top;
+            display: block;
+        }
+        .screenshot-label {
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-top: 1px solid var(--border);
+        }
+        .screenshot-label i { color: var(--gold); font-size: 0.95rem; }
+
+        /* ── TECH STACK ── */
+        .tech-grid {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 2.5rem;
+        }
+        .tech-badge {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .tech-badge:hover { border-color: var(--gold); transform: translateY(-2px); }
+        .tech-badge .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot-php { background: #8892BF; }
+        .dot-mysql { background: #00758F; }
+        .dot-js { background: #F7DF1E; }
+        .dot-bs { background: #7952B3; }
+        .dot-css { background: #264DE4; }
+        .dot-chart { background: #FF6384; }
+
+        /* ── TEAM ── */
+        .developer-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 500px;
+            text-align: center;
+            margin: 3rem auto 0;
+        }
+        .avatar {
+            width: 90px; height: 90px;
+            background: linear-gradient(135deg, #C48C34, #854D0E);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #000;
+            margin: 0 auto 1rem;
+            font-family: 'Outfit', sans-serif;
+        }
+        .dev-name { font-size: 1.3rem; font-weight: 700; margin-bottom: 4px; }
+        .dev-role { color: var(--gold); font-size: 0.85rem; font-weight: 600; margin-bottom: 1rem; }
+        .dev-bio { color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
+
+        /* ── FOOTER ── */
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+        footer a { color: var(--gold); text-decoration: none; }
+
+        /* ── MODAL ── */
+        .modal-overlay {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+            cursor: pointer;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-img { max-width: 90vw; max-height: 90vh; border-radius: 12px; object-fit: contain; }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeUp {
+            from { opacity:0; transform: translateY(24px); }
+            to { opacity:1; transform: translateY(0); }
+        }
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.7s cubic-bezier(0.16,1,0.3,1); }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* ── SCROLLBAR ── */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: rgba(196,140,52,0.3); border-radius: 8px; }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 640px) {
+            .stats-bar { gap: 2rem; }
+            .screenshot-grid { grid-template-columns: 1fr; }
+            .hero-actions { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-badge">
+        <i class="fas fa-gem"></i>
+        โปรเจคสุดท้าย — ระบบบริหารจัดการร้านทอง
+    </div>
+    <h1 class="hero-title">
+        <span class="gold">GOLD SHOP</span><br>
+        Management System
+    </h1>
+    <p class="hero-sub">
+        ระบบบริหารจัดการร้านทองและงานจำนำครบวงจร พัฒนาด้วย PHP + MySQL
+        พร้อม UI ระดับพรีเมียม และรองรับการใช้งานบนมือถือ-แท็บเล็ต
+    </p>
+    <div class="hero-actions">
+        <a href="https://github.com/icety19/gold-shop" target="_blank" class="btn-primary">
+            <i class="fab fa-github"></i> ดูซอร์สโค้ด
+        </a>
+        <a href="#screenshots" class="btn-outline">
+            <i class="fas fa-images"></i> ดูหน้าจอระบบ
+        </a>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat">
+            <div class="stat-num">34+</div>
+            <div class="stat-label">ไฟล์ PHP</div>
+        </div>
+        <div class="stat">
+            <div class="stat-num">8</div>
+            <div class="stat-label">โมดูลหลัก</div>
+        </div>
+        <div class="stat">
+            <div class="stat-num">100%</div>
+            <div class="stat-label">Responsive</div>
+        </div>
+        <div class="stat">
+            <div class="stat-num">v4.0</div>
+            <div class="stat-label">เวอร์ชัน</div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section>
+    <div class="container">
+        <div class="reveal">
+            <div class="section-label">ฟีเจอร์ระบบ</div>
+            <h2 class="section-title">ครบครันทุกด้านของร้านทอง</h2>
+            <p class="section-desc">ออกแบบมาเพื่อรองรับการทำงานจริงของร้านทองและธุรกิจรับจำนำ</p>
+        </div>
+        <div class="features-grid reveal">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-hand-holding-usd"></i></div>
+                <h3>ระบบจำนำ (Pawn)</h3>
+                <p>บันทึกตั๋วจำนำใหม่ ต่อดอกเบี้ย ไถ่คืน ติดตามตั๋วใกล้ครบกำหนดแบบ Real-time</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-desktop"></i></div>
+                <h3>หน้าต่างรับชำระ (POS)</h3>
+                <p>คำนวณดอกเบี้ยอัตโนมัติ คิดเงินทอน รองรับส่วนลดและลดเงินต้น</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-calculator"></i></div>
+                <h3>บัญชีรายวัน</h3>
+                <p>ลงรายรับ-รายจ่ายประจำวัน คำนวณยอดสรุป บันทึกกำไร-ขาดทุน</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                <h3>แดชบอร์ด Analytics</h3>
+                <p>กราฟสรุปธุรกิจประจำปี-เดือน วิเคราะห์แนวโน้ม KPI ครบ</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-boxes"></i></div>
+                <h3>คลังสินค้าทอง</h3>
+                <p>จัดการสต็อกทองคำ บันทึกซื้อ-ขาย ติดตามน้ำหนักและมูลค่า</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-users"></i></div>
+                <h3>ข้อมูลลูกค้า</h3>
+                <p>บันทึกประวัติลูกค้า ดูประวัติการจำนำย้อนหลัง จัดการข้อมูลส่วนตัว</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-mobile-alt"></i></div>
+                <h3>Responsive Design</h3>
+                <p>รองรับมือถือ ไอแพด และเดสก์ท็อป พร้อม Bottom Navigation บน Mobile</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-lock"></i></div>
+                <h3>ระบบล็อกอิน</h3>
+                <p>จัดการสิทธิ์ผู้ใช้ (Admin/Staff) Session-based authentication</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SCREENSHOTS -->
+<section class="screenshots-section" id="screenshots">
+    <div class="container">
+        <div class="reveal">
+            <div class="section-label">ภาพหน้าจอ</div>
+            <h2 class="section-title">UI/UX ระดับพรีเมียม</h2>
+            <p class="section-desc">ธีม "Premium Midnight Gold" ออกแบบให้สวยงาม ทันสมัย และใช้งานง่าย</p>
+        </div>
+        <div class="screenshot-grid reveal">
+            <div class="screenshot-card" onclick="openModal('screenshots/dashboard.png')">
+                <img src="screenshots/dashboard.png" alt="Dashboard" class="screenshot-img">
+                <div class="screenshot-label">
+                    <i class="fas fa-th-large"></i> Dashboard — ศูนย์วิเคราะห์ข้อมูล
+                </div>
+            </div>
+            <div class="screenshot-card" onclick="openModal('screenshots/login.png')">
+                <img src="screenshots/login.png" alt="Login" class="screenshot-img">
+                <div class="screenshot-label">
+                    <i class="fas fa-sign-in-alt"></i> หน้าเข้าสู่ระบบ
+                </div>
+            </div>
+            <div class="screenshot-card" onclick="openModal('screenshots/pawn_hub.png')">
+                <img src="screenshots/pawn_hub.png" alt="Pawn Hub" class="screenshot-img">
+                <div class="screenshot-label">
+                    <i class="fas fa-hand-holding-usd"></i> ระบบจำนำ — เมนูหลัก
+                </div>
+            </div>
+            <div class="screenshot-card" onclick="openModal('screenshots/pawn_list.png')">
+                <img src="screenshots/pawn_list.png" alt="Pawn List" class="screenshot-img">
+                <div class="screenshot-label">
+                    <i class="fas fa-list"></i> รายการตั๋วจำนำ
+                </div>
+            </div>
+            <div class="screenshot-card" onclick="openModal('screenshots/finance.png')">
+                <img src="screenshots/finance.png" alt="Finance" class="screenshot-img">
+                <div class="screenshot-label">
+                    <i class="fas fa-calculator"></i> บัญชีรายวัน
+                </div>
+            </div>
+            <div class="screenshot-card" onclick="openModal('screenshots/pawn_entry.png')">
+                <img src="screenshots/pawn_entry.png" alt="Pawn Entry" class="screenshot-img">
+                <div class="screenshot-label">
+                    <i class="fas fa-clipboard-list"></i> แจงยอดจำนำประจำวัน
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- TECH STACK -->
+<section>
+    <div class="container">
+        <div class="reveal">
+            <div class="section-label">เทคโนโลยีที่ใช้</div>
+            <h2 class="section-title">Tech Stack</h2>
+            <p class="section-desc">เลือกใช้เทคโนโลยีที่เหมาะสมกับระบบจัดการธุรกิจขนาดกลาง</p>
+        </div>
+        <div class="tech-grid reveal">
+            <div class="tech-badge"><span class="dot dot-php"></span> PHP 8.x</div>
+            <div class="tech-badge"><span class="dot dot-mysql"></span> MySQL / MariaDB</div>
+            <div class="tech-badge"><span class="dot dot-bs"></span> Bootstrap 5.3</div>
+            <div class="tech-badge"><span class="dot dot-js"></span> JavaScript (Vanilla)</div>
+            <div class="tech-badge"><span class="dot dot-css"></span> CSS3 / Custom Design System</div>
+            <div class="tech-badge"><span class="dot dot-chart"></span> Chart.js 4.4</div>
+            <div class="tech-badge"><span class="dot" style="background:#E4405F;"></span> Font Awesome 6</div>
+            <div class="tech-badge"><span class="dot" style="background:#4285F4;"></span> Google Fonts (Prompt)</div>
+            <div class="tech-badge"><span class="dot" style="background:#f05032;"></span> XAMPP / Apache</div>
+        </div>
+    </div>
+</section>
+
+<!-- DEVELOPER -->
+<section>
+    <div class="container">
+        <div class="reveal" style="text-align:center;">
+            <div class="section-label">ผู้พัฒนา</div>
+            <h2 class="section-title">Developer</h2>
+        </div>
+        <div class="developer-card reveal">
+            <div class="avatar">G</div>
+            <div class="dev-name">icety19</div>
+            <div class="dev-role"><i class="fas fa-code"></i> Full-Stack Developer</div>
+            <p class="dev-bio">
+                พัฒนาระบบบริหารจัดการร้านทองและงานจำนำครบวงจร
+                ออกแบบ UI/UX ธีม "Premium Midnight Gold" และ
+                พัฒนา Responsive Design รองรับทุกขนาดหน้าจอ
+            </p>
+            <br>
+            <a href="https://github.com/icety19/gold-shop" target="_blank" class="btn-primary" style="border-radius:12px; justify-content:center; font-size:0.9rem; padding:12px 24px; margin-top:1rem; display:inline-flex;">
+                <i class="fab fa-github"></i> GitHub Repository
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <p>© 2026 Gold Shop Management System | Developed by <a href="https://github.com/icety19">icety19</a></p>
+    <p style="margin-top:8px; font-size:0.78rem;">PHP + MySQL | Bootstrap 5 | Chart.js | Premium Midnight Gold Theme</p>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal()">
+    <img src="" id="modalImg" class="modal-img" alt="Screenshot">
+</div>
+
+<script>
+// Modal
+function openModal(src) {
+    document.getElementById('modalImg').src = src;
+    document.getElementById('modal').classList.add('active');
+}
+function closeModal() {
+    document.getElementById('modal').classList.remove('active');
+    document.getElementById('modalImg').src = '';
+}
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+            setTimeout(() => entry.target.classList.add('visible'), i * 100);
+        }
+    });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
