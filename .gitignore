@@ -1,0 +1,23 @@
+# PHP / XAMPP
+config/db.php
+exports/
+tmp/
+*.log
+
+# Temp/debug files
+inspect_db.php
+inspect_db_raw.php
+tmp_check_db.php
+fix_pawn_daily_schema.php
+reset_pawn_daily.php
+fix_pass_final.sql
+pawn_daily.sql
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
